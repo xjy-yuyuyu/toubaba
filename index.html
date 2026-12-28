@@ -4,19 +4,476 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f9fcff">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="canonical" href="https://xjy-yuyuyu.github.io/toubaba/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://xjy-yuyuyu.github.io/toubaba/">
+  <meta property="og:locale" content="zh_CN">
   <title>臧敬宇 · 小鲸鱼的实验室</title>
   <meta name="description" content="我是臧敬宇，也叫小鲸鱼。合肥理工学院电子信息工程专业 2025 级学生。这里记录我的物理实验、科创竞赛、阅读与未来计划，还有一封写给你的信。">
   <meta property="og:title" content="臧敬宇 · 小鲸鱼的实验室">
   <meta property="og:description" content="从示波器上的一条曲线，到书页边的一行笔记。谢谢你来认识我。">
   <meta property="og:image" content="https://xjy-yuyuyu.github.io/toubaba/lab-coast.png">
   <link rel="icon" type="image/svg+xml" href="./whale.svg">
-  <link rel="preload" href="./pixel.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="./pixel.woff?v=4" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./lab-coast.png" as="image">
-  <link rel="stylesheet" href="./style.css">
+  <style>dialog:not([open]),[hidden]{display:none!important}img{max-width:100%}body{margin:0;overflow-wrap:break-word}</style>
+  <link rel="stylesheet" href="./style.css?v=4w" onerror="this.onerror=null;this.href='./style.css?v=4w&amp;retry=1'">
   <script>try{if(localStorage.getItem('jingyu:theme')==='night')document.documentElement.dataset.theme='night'}catch(e){}</script>
-  <script defer src="./page.js"></script>
+  <script defer src="./page.js?v=4w" onerror="this.onerror=null;this.src='./page.js?v=4w&amp;retry=1'"></script>
 </head>
 <body>
+  <dialog id="arrival" aria-label="小鲸鱼的实验室 · 开场动画">
+    <canvas aria-hidden="true"></canvas>
+    <div class="sea-title" aria-hidden="true">
+      <div class="salute"><i></i>HELLO, WORLD!<i></i></div>
+      <div class="lab-sign">小鲸鱼的<span>实验室</span></div>
+    </div>
+    <button type="button" aria-label="跳过开场动画" title="跳过开场动画 (Esc)">跳过 <svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor" aria-hidden="true"><path d="M0 0h2v2h2v2h2v4H4v2H2v2H0zM7 0h2v2h2v2h2v4h-2v2H9v2H7z"/></svg></button>
+  </dialog>
+  <script>
+// A greeting from the bench: signal, leap, star and sea-foam curtain.
+(() => {
+'use strict';
+const box=document.getElementById('arrival'), canvas=box.querySelector('canvas');
+if (!box.showModal || !canvas.getContext('2d')) return;
+const g=canvas.getContext('2d'), title=box.querySelector('.sea-title'), skip=box.querySelector('button');
+const {sin,cos,abs,round:R,min,max,PI}=Math;
+const clamp=x=>min(1,max(0,x));
+const smooth=x=>clamp(x)**2*(3-2*clamp(x));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const rect=(x,y,a,b,col)=>{g.fillStyle=col;g.fillRect(R(x),R(y),max(1,R(a)),max(1,R(b)))};
+let w,h,s,night,shore,sea;
+
+function resize(){
+  const width=box.clientWidth,height=box.clientHeight;
+  const pitch=max(width/740,height/450,min(width/234,height/288));
+  w=canvas.width=max(1,R(width/pitch));
+  h=canvas.height=max(1,R(height/pitch));
+  s=min(h/288,w/218);
+  sea=R(h*.765);
+  night=document.documentElement.dataset.theme==='night';
+  g.imageSmoothingEnabled=false;
+  shore=makeShore(w,h,h*.65,night);
+}
+
+function glint(x,y,r,c='#fff9d9'){
+  r=R(r); if(r<1)return;
+  x=R(x);y=R(y);
+  rect(x-r,y,r*2+1,1,c);rect(x,y-r,1,2*r+1,c);
+  if(r>2)rect(x-1,y-1,3,3,c);
+  if(r>4){rect(x-2,y-1,5,3,c);rect(x-1,y-2,3,5,c);rect(x-1,y-1,3,3,'#fff')}
+}
+
+function spoutStar(x,y,r){
+  if(r<.1)return;
+  const glow=g.createRadialGradient(x,y,0,x,y,r*2.5);
+  glow.addColorStop(0,'#ffeb61'); glow.addColorStop(.35,'#fffa8a99');glow.addColorStop(1,'#ffed7800');
+  rect(x-3*r,y-3*r,6*r,6*r,glow);
+  const rows=['      nn      ','     nyyn     ','     nwwn     ','    nywwyn    ','   nywwwyyn   ',' nnwwwwwyyynn ','nywwwwyyyyyoon','nywyyyyyyyyoon',' nnyyyyyyoonn ','   noyyyoon   ','    noyoon    ','     noon     ','     noon     ','      nn      '];
+  const colors={n:'#804124',y:'#ffcd36',o:'#ff9622',w:'#fffbc0'};
+  for(let j=0;j<14;j++)for(let i=0;i<14;i++){
+    const color=colors[rows[j][i]];if(!color)continue;
+    const l=R(x+(i-7)*r/7),top=R(y+(j-7)*r/7);
+    rect(l,top,R(x+(i-6)*r/7)-l,R(y+(j-6)*r/7)-top,color)
+  }
+  glint(x-r*.15,y-r*.15,r*.32,'#fffef3');
+}
+
+// Separate strokes for the peduncle, flukes, flippers and face, all in local units.
+function drawWhale(x,y,scale,tilt,t){
+  const ink='#163560',sky='#91e2ff',blue='#4089fb',deep='#2359bd';
+  const beat=sin(8*t);
+  function shape(path,fill,edge='',weight=2.1){
+    const p=new Path2D(path);
+    if(fill){g.fillStyle=fill;g.fill(p)}
+    if(edge){g.strokeStyle=edge;g.lineWidth=weight;g.stroke(p)}
+  }
+  function orb(x,y,rx,ry,fill){
+    g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*PI);g.fillStyle=fill;g.fill()
+  }
+  g.save();g.translate(R(x),R(y));g.rotate(tilt);g.scale(scale,scale);g.translate(-50,-34);
+  g.lineCap='round';g.lineJoin='round';
+  // Far flipper
+  g.save();g.translate(22,46);g.rotate(-.2+.18*beat);
+  shape('M0 -3Q-20 -4 -22 7Q-22 14 -10 12L5 7Z',deep,ink);
+  shape('M-19 6Q-16 0 -5 0L-8 5Z','#6dafff');g.restore();
+  // The tail lags behind the turn.
+  g.save();g.translate(82,31);g.rotate(.24*sin(t*8-1)-tilt*.14);
+  shape('M-8 6Q-1 0 1 -6Q-15 -12 -13 -29Q-10 -34 -1 -27Q6 -22 6 -16Q12 -23 26 -22Q30 -19 25 -11Q20 -3 11 -3L9 9L1 14Z',blue,ink);
+  shape('M4 -10Q0 -21 -9 -27Q-13 -21 -5 -13Q-6 -17 -6 -20Z',sky);
+  shape('M7 -12Q14 -21 25 -20L23 -17Q14 -16 7 -12',sky);
+  shape('M-10 -17Q-5 -8 5 -9Q16 -5 25 -16Q21 -6 10 -4L8 8L-2 10L1 -5Q-8 -9 -10 -17',deep);
+  shape('M6 -16L6 -12',null,ink,1.4);g.restore();
+  const body='M92 29Q90 51 68 58Q53 64 33 61Q4 58 5 38Q6 19 22 10Q38 0 56 9Q66 14 74 25Q80 32 84 24';
+  const color=g.createLinearGradient(15,6,26,56);
+  color.addColorStop(0,sky);color.addColorStop(.3,'#569eff');color.addColorStop(.7,blue);color.addColorStop(1,deep);
+  shape(body,color,ink,2.5);
+  shape('M7 32Q12 14 28 10Q47 2 62 16Q45 7 28 15Q12 22 7 32','#9ee5ff');
+  shape('M63 15Q79 35 86 26L90 29Q87 45 73 51Q83 39 76 34Z','#3273df');
+  shape('M45 43Q62 52 78 42Q86 38 90 33Q86 51 66 57L52 59Z',deep);
+  shape('M43 53Q65 58 83 46Q77 54 65 58L43 60Z','#184796');
+  shape('M6 38Q15 34 29 42Q49 53 64 58Q50 64 29 60Q8 56 6 38','#fff3d5',ink,1.6);
+  shape('M9 46Q23 58 51 55L62 58Q50 63 29 59Q15 56 9 46','#ffcfb1');
+  for(let i=0;i<4;i++){
+    const z=14+8*i;
+    shape('M'+z+' '+(i?39+4*i:39)+'q0 '+(12-2*i)+' 10 '+(18-3*i),null,'#d9a798',1.25)
+  }
+  // Smile, sparkling eye, cheeks and little flecks of reflected light
+  shape('M6.5 37.5Q13 41 19 36.5',null,ink,1.9);
+  orb(40,41,5.1,2.45,'#ff90a1');orb(38.7,40.4,1.5,.7,'#ffd3d2');
+  if(t>1.51&&t<1.71)shape('M28 34Q32 27 36 34',null,ink,2.7);
+  else{
+    orb(32,32,4.25,5.2,'#102249');orb(32,34.5,2.4,1.3,'#285093');
+    orb(30.9,29.9,1.55,1.75,'white');orb(33.8,33.4,.9,.9,'#effcff')
+  }
+  for(const [u,v,l] of [[19,20,3],[24,17,2],[28,15,1],[39,11,2.2],[49,15,1.3],[57,18,1],[68,29,1.2],[70,32,.9],[53,23,1],[15,25,1.1]]){
+    orb(u,v,l,l*.75,l>2?'#eefeff':'#9edfff')
+  }
+  g.save();g.translate(52,44);g.rotate(.32*beat-.17);
+  shape('M-3 6Q-4 -2 3 -3Q12 -4 20 8Q26 18 16 19Q3 19 -3 6',blue,ink);
+  shape('M-1 3Q5 -7 17 8Q10 3 7 4L3 7Z','#84ccff');shape('M0 8Q10 16 21 13Q20 20 11 17Q4 15 0 8',deep);
+  g.restore();g.restore();
+}
+
+
+function spray(x,age){
+  if(age<0 || age>1.32)return;
+  const speed=1-age/1.32;
+  g.save();g.globalAlpha=min(1,speed*3);
+  for(let ring=0;ring<3;ring++){
+    const r=(age*66+6-ring*10)*s;
+    if(r<0)continue;
+    for(let j=0;j<92;j++){
+      const a=j*PI/46;
+      if(sin(j*262+ring+age*6)<-.35)continue;
+      rect(x+r*cos(a),sea+r*.13*sin(a)+ring,3+speed*4,1+speed,ring===0?'#d5ffff':'#ffffffa0')
+    }
+  }
+  for(let i=0;i<52;i++){
+    const p=age/(.43+.64*abs(cos(i*673)));
+    if(p>1)continue;
+    const a=4*p*(1-p),side=i%2?1:-1;
+    const q=x+side*(4+p*(18+60*abs(sin(177*i))))*s;
+    const top=sea-a*(8+55*abs(sin(i*66)))*s;
+    const z=max(1,R((1+.9*sin(i*12)+1.25*(1-p))*s));
+    if(i%6===0)glint(q,top,z+1);
+    else{
+      rect(q,top,z,z+1,'#269ce8');rect(q,top-1,z,max(1,z-1),'#a2faff');rect(q,top-2,z-1,1,'white')
+    }
+  }
+  for(let i=0;i<24;i++){
+    const a=age/(.28+.36*abs(cos(i*77)));
+    if(a>1)continue;
+    const side=i%2?1:-1;
+    const top=4*a*(1-a)*(4+21*abs(cos(i*13)))*s;
+    for(let j=0;j<=top;j+=2){
+      const l=x+side*((6+25*abs(sin(i*813)))*a*s+8*s+j*j/max(1,top)*.48);
+      rect(l,sea-j,(4+5*(1-a))*s,3,top-j<4?'#ffffff':(i%3?'#82eaff':'#46ceff'))
+    }
+  }
+  g.restore();
+}
+
+function signal(t){
+  // A travelling trace across the sea with a warm phosphor spot.
+  const a=smooth((t+.06)/.81), fade=1-smooth((t-1.85)/.85);
+  if(!fade)return;
+  const left=R((1-a)*w), pos=sea+(h-sea)*.42;
+  const amplitude=min(h*.049,13*s);
+  const line=x=>R(pos+amplitude*(.9+.1*sin(x*.11))*sin((x-w/2)*PI/(39*s)+t*5.1));
+  g.save();
+  for(const [r,color,opacity] of [[5,'#00bfff',.18],[3,'#06eade',.35],[1,'#6efff4',.8],[0,'#fff',.95]]){
+    g.globalAlpha=fade*opacity;
+    for(let j=left;j<w;j++){
+      const j0=line(j),j1=line(j-1);
+      rect(j,min(j0,j1)-r,1,abs(j1-j0)+1+2*r,color)
+    }
+  }
+  g.globalAlpha=fade;glint(left,line(left),7,'#fffd92');
+  for(let i=0;i<18;i++){
+    const x=(w*.09+i*25*s-t*40*s+w)%w;
+    if(x>=left)glint(x,line(x)+9*sin(i*5),2.6*sin(i*123+t*6),'#b3ffff')
+  }
+  g.restore()
+}
+
+function reveal(t){
+  const p=smooth((t-2.71)/.83);
+  if(!p)return;
+  const step=max(2,R(s*3)),crest=h*(1.17-1.37*p);
+  for(let x=0;x<w;x+=step){
+    const a=2*PI*x/w;
+    const y=R((crest+(sin(a*2-5*p)*.034+sin(a*5+p*8)*.017+sin(a*10-2*p)*.005)*h)/step)*step;
+    const flick=1+sin(21*x+p*6);
+    if(y<h)g.clearRect(x,y,step,h-y+1);
+    rect(x,y-step*2,step,step*3,night?'#3676cd':'#199eef');
+    rect(x,y+step*(-1+flick),step,step*3,'#8ef4f9');
+    rect(x,y+step*(1+flick),step,step*2,'#fffef4');
+    rect(x,y-step*(3+flick),step,step,'#91eeffa1');
+    if(x%7<2)rect(x,y+step*(7+flick*3),step,step,'#faffff');
+    if(x%13===1)glint(x,y+step*(5+flick*5),2);
+  }
+}
+
+function paint(t){
+  shore(g,t);
+  const pop=smooth(t/.47);
+  title.style.transform='translateY('+(-50+(1-pop)*12)+'%)';
+  title.style.opacity=String((.38+.62*pop)*(1-smooth((t-2.68)/.44)));
+  skip.style.opacity=String(1-smooth((t-2.68)/.25));
+  for(let j=0;j<23;j++){
+    const x=w*((.135+j*.618)%1),v=h*(.06+((j*.341)%1)*.51)-t*2;
+    if(v<h*.3 && abs(x-w/2)<min(.43*w,.41*h))continue;
+    glint(x,v,(2.6+2.5*sin(j*1.5+t*3.4))*s,j%4?'#fffdf5':'#fff184')
+  }
+  signal(t);
+  const d=(t-1.53)/1.16,range=min(w*.225,h*.47),tilt=.045-d*.79;
+  const x=w/2-range*d,peak=h*.479;
+  const y=peak+(sea-peak+41*s)*d*d;
+  const whaleSize=1.18*s;
+  if(abs(d)<1.25){
+    g.save();
+    g.globalAlpha=clamp(1.8-abs(d)*1.55);
+    for(let j=-3;j<4;j++){
+      const width=(41-abs(j)*5)*s;
+      rect(x-width+4*cos(j*2+t*5),sea+j*1.5,2*width,1.5,'#0076b569')
+    }
+    g.restore();
+    g.save();g.beginPath();g.rect(0,0,w,sea);g.clip();
+    // Curving wake of glitter and spray
+    for(let i=0;i<44;i++){
+      const a=i/44,prev=d-a*.73;
+      const cx=w/2-range*prev+sin(i*97)*23*s;
+      const cy=peak+(sea-peak+41*s)*prev*prev+(12+cos(i*110)*22+a*a*24)*s;
+      if(cy>=sea)continue;
+      if(i%3)glint(cx,cy,s*(3.7-a*2+sin(t*7+i)));
+      else{
+        const z=(1.7+sin(t*4+i))*(1.6-a)*s;
+        rect(cx-z,cy-z,z*2,z*2,'#ffcf47');rect(cx-z,cy-z,z,z,'#fffabd')
+      }
+    }
+    drawWhale(x,y,whaleSize,tilt,t);
+    g.restore()
+  }
+  spray(w*.5+range*.83,t-.49);
+  spray(w*.5-range*.79,t-2.18);
+
+  // A little fountain shoots up, blooms into the site's gold star, then breaks into sparks.
+  const bloom=(t-1.02)/1.18;
+  if(bloom>0&&bloom<1){
+    const a=sin(bloom*PI), size=smooth(bloom*4)*(1-smooth((bloom-.61)*3));
+    const px=x+(-12*cos(tilt)+28*sin(tilt))*whaleSize,py=y+(-12*sin(tilt)-28*cos(tilt))*whaleSize;
+    const tx=w/2-12*s-range*.16*(bloom-.5),ty=h*.311;
+    if(bloom<.53){
+      for(let i=0;i<20;i++){
+        const f=clamp(bloom*4.1)*(i/20);
+        if(f<(bloom-.25)*4.1)continue;
+        const side=i%2?1:-1;
+        rect(px+(tx-px)*f+side*f*f*s*6,py+(ty-py)*f-3*s,2,2,i%3?'#fff':'#228bec')
+      }
+    }
+    const pop=smooth(bloom*4);
+    spoutStar(px+(tx-px)*pop,py+(ty-py)*pop-2*a,11.5*s*size);
+    for(let i=0;i<14;i++){
+      const b=clamp((bloom-.16-i%3*.04)*1.67);
+      const j=PI*i/7,r=s*(8+42*b);
+      glint(tx+r*cos(j),ty+r*sin(j)*.47+19*b*b*s,s*(4.4*sin(b*PI)),i%2?'#fff178':'#fff')
+    }
+  }
+  reveal(t)
+}
+
+function makeShore(w,h,horizon,night) {
+  const y0=Math.round(horizon), depth=h-y0, s=Math.min(h/288,w/305), sunX=Math.round(w*.174), sunY=Math.round(h*.385);
+  const {sin,cos,round:R,floor:F,abs:A}=Math;
+  let seed=28381;
+  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const choose=(light,dark)=>night?dark:light;
+  function layer(){
+    const c=document.createElement('canvas');
+    c.width=w+20;c.height=h;return c.getContext('2d');
+  }
+  const base=layer(),mist=layer(),coast=layer();
+  let g=base;
+  function rect(x,y,a,b,c){g.fillStyle=c;g.fillRect(R(x),R(y),Math.max(1,R(a)),Math.max(1,R(b)))}
+  function ball(x,y,r,shade,ratio=1) {
+    const ry=Math.max(1,R(r*ratio));
+    for(let i=-ry+1;i<ry;i++){
+      const dx=R(r*Math.sqrt(1-i*i/(ry*ry)));
+      rect(x-dx,y+i,2*dx+1,1,shade);
+    }
+  }
+  function gradient(y,n,colors){
+    const fill=g.createLinearGradient(0,y,0,y+n);
+    colors.forEach((c,i)=>fill.addColorStop(i/(colors.length-1),c));
+    rect(0,y,w+20,n,fill);
+  }
+  gradient(0,y0,choose(['#3daffb','#70d4ff','#aaebff','#fff1d8'],['#10164d','#223b80','#645ca8','#fa9fa6']));
+  gradient(y0,depth,choose(['#238dd3','#40c8ed','#33badd','#1b8cd2','#0f65b8'],['#57499c','#2c4797','#183777','#162860','#0b194a']));
+  const halo=g.createRadialGradient(sunX,sunY,0,sunX,sunY,85*s);
+  halo.addColorStop(0,choose('#fff4ac','#ffdda4'));halo.addColorStop(.4,choose('#fff6c67a','#ffbe9c51'));halo.addColorStop(1,'#ffecd100');
+  rect(0,0,w,y0,halo);
+  for(let i=0;i<9;i++){
+    const x=rnd()*w;
+    for(let j=0;j<y0;j++)rect(x-.42*j,j,rnd()+7+i%3*8,1,'#ffffff08');
+  }
+  if(night)for(let i=0;i<w*.4;i++)rect(w*rnd(),y0*rnd(),1,1,rnd()>.5?'#fffac9':'#9bd9ff88');
+  ball(sunX,sunY,s*23,'#fffada44');ball(sunX,sunY,s*19,'#ffffda77');
+  ball(sunX,sunY,s*16,choose('#ffdf81','#ffcba4'));ball(sunX,sunY-s,s*15,'#fffee2');
+  const clouds=choose(['#8ec1f5','#add5ff','#cfe7ff','#ecf6ff','#fffdf7'],['#393d86','#4d5298','#7365b3','#a67ec4','#ffb8bf']);
+  function bank(x,y,r){
+    const bumps=[];
+    for(let i=0;i<21;i++) {
+      const f=(i-10)/10, a=(.18+.44*rnd())*(1-A(f)*.65)*r;
+      bumps.push([x+f*r,y-a-(1-A(f))*r*.21,a]);
+    }
+    for(let k=0;k<4;k++) {
+      for(const [bx,by,a] of bumps) {
+        ball(bx+a*(.11-.08*k),by+a*(.29-.14*k),a*(1-.09*k),clouds[k]);
+        if(k===3){
+          ball(bx-a*.33,by-a*.36,a*.5,clouds[4]);
+          ball(bx+a*.11,by-a*.64,a*.21,clouds[4]);
+        }
+      }
+      rect(x-r*.84,y-r*(.22+k*.05),r*1.68,r*(.22-k*.04),clouds[k]);
+    }
+    for(let i=0;i<45;i++)rect(x+r*(rnd()*2.4-1.2),y-r*.09+rnd()*r*.16,r*rnd()*.35,1,clouds[F(4*rnd())]);
+  }
+  for(let x=0;x<w;x+=R(20*s)+1)bank(x,y0-rnd()*6,10+12*rnd()*s);
+  g=mist;
+  bank(-7,y0*.46,Math.min(w*.18,y0*.37));bank(w*.965,y0*.54,Math.min(w*.16,y0*.39));
+  bank(w+13,y0*.72,Math.min(w*.255,y0*.43));bank(0,y0*.9,Math.min(w*.295,y0*.38));
+  bank(w*.86,y0*.84,Math.min(w*.145,y0*.23));
+  for(let i=0;i<35;i++){
+    const x=rnd()*w;if(x>w*.29&&x<w*.74)continue;
+    rect(x,y0*(.12+.8*rnd()),rnd()*22*s+2,1+rnd()*s,'#ffffff60');
+  }
+  g=coast;
+  const hills=choose(['#9bccdd','#6eb4d6','#4097bd','#4da7ad','#72c893','#aeeb92','#ffdfac'],['#ad80b6','#715eaa','#41438c','#363778','#484791','#7460a2','#fbac88']);
+  for(let j=0;j<3;j++)for(let x=0;x<w;x++){
+    const d=Math.min(x,w-x),q=Math.max(0,1-d/(w*(.41-j*.095)));
+    const hill=R(q*(17+7*sin(x*.06+2*j)+4*sin(x*.13)+sin(x*.48)+rnd()*2)*s)+1;
+    rect(x,y0-hill,1,hill,hills[j]);
+    if(j===2&&hill>3){
+      rect(x,y0-hill,1,hill*.55,hills[3+F(rnd()*1.4)]);
+      rect(x,y0-hill,1,1+rnd()*2,hills[4+F(rnd()*1.25)]);
+      if(rnd()>.22)rect(x,y0-hill*.25,1,hill*.25,hills[6]);
+    }
+  }
+  const tower=R(w*.88), ground=y0-R(15*s);
+  const ink=choose('#225284','#242358'),dark=choose('#256da2','#2d326e'),red=choose('#e55243','#bd527c'),white=choose('#fff9de','#edb7c8'),shade=choose('#93c3e0','#8077b6');
+  for(let i=0;i<R(15*s);i++){
+    const edge=R(s*17+i*1.57);
+    rect(tower-edge,ground+i,2*edge,1,i<4*s?hills[3]:dark);
+    rect(tower-edge,ground+i,3*s,1,hills[2]);
+  }
+  for(let i=0;i<53;i++){
+    const f=2*rnd()-1,x=tower+f*40*s,y=y0-(1-f*f)*12*s,r=(4+rnd()*4)*s;
+    ball(x,y,r,dark);ball(x,y-r*.28,r*.84,ink);
+    ball(x-r*.27,y-r*.68,r*.65,hills[3]);ball(x-r*.53,y-r*.94,r*.39,hills[5]);
+  }
+  function tile(x,y,a,b,c){rect(tower+R(x*s),ground+R(y*s),R((x+a)*s)-R(x*s),R((y+b)*s)-R(y*s),c)}
+  tile(5,-10,15,10,white);tile(15,-10,5,10,shade);
+  for(let i=0;i<5;i++)tile(6-i,-14+i,12+2*i,1,red);
+  tile(9,-6,3,6,ink);tile(15,-6,3,3,'#fff596');
+  for(let i=0;i<32;i++){
+    const r=5+F(i/11),stripe=i>7&&i<15;
+    tile(-r,-32+i,2*r+1,1,ink);tile(-r+1,-32+i,2*r-1,1,stripe?red:white);tile(r-3,-32+i,3,1,stripe?'#9e3559':shade);
+  }
+  tile(-2,-6,4,6,ink);tile(-1,-14,2,3,dark);tile(-1,-28,2,3,dark);
+  tile(-7,-34,15,3,ink);tile(-5,-42,11,8,ink);tile(-4,-41,9,6,'#ffbe55');
+  tile(-2,-41,4,6,'#fffeb1');tile(0,-53,1,7,ink);tile(0,-53,7,3,red);
+  for(let i=0;i<6;i++)tile(-i-1,-48+i,2*i+3,1,red);
+  tile(-7,-43,15,1,ink);
+  rect(0,y0+1,w,1,choose('#b8faff','#e899c5'));
+  const water=choose(['#1259af42','#0074c54a','#62fffc66','#b1ffffab','#f3ffff','#fff8c1'],['#0b175066','#2c36a788','#9588ff66','#a6dbff99','#e6faff','#ffcfa2']);
+  const ripples=Array.from({length:R(w*1.8)},()=>[rnd()*w,rnd(),rnd()*6,rnd(),rnd()]);
+  function star(x,y,r,c){
+    rect(x-r,y,2*r+1,1,c);rect(x,y-r,1,2*r+1,c);
+    if(r>2)rect(x-1,y-1,3,3,c);
+  }
+  return function paint(ctx,t){
+    g=ctx;
+    g.drawImage(base.canvas,0,0);g.drawImage(mist.canvas,-R(t*3),0);g.drawImage(coast.canvas,0,0);
+    for(const [a,d,p,k,f] of ripples){
+      const x=R(a+sin(t*2+p)*d*6),y=R(y0+2+d*(depth-3)+d*sin(t*3+p));
+      const len=R((2+k*13)*(d+.5)*s), gleam=cos(t*4+p+d*5), sunny=A(x-sunX)<s*(13+36*d)*k+3;
+      rect(x-len/2,y,len,d*s*2,water[sunny?5:Math.min(3,F(f*3.5))]);
+      if(f>.8&&gleam>.32){
+        rect(x-len/4,y,len/2,1,water[4]);
+        if(f>.935&&gleam>.78)star(x,y,1+R(2*s*(gleam-.78)/.22),water[4]);
+      }
+    }
+    for(let i=0;i<3;i++){
+      const x=R(w*.07+i*12*s+t*5*s),y=R(y0*.69-i*6*s+sin(t*2+i)*2);
+      for(let j=-4;j<=4;j++)rect(x+j,y-R(A(j)*.55*cos(t*5+i)),1,1,A(j)>2?ink:'#fffdf5');
+    }
+    star(tower,ground-R(38*s),R((1.5+1.5*cos(5*t))*s),'#fffdc4');
+  };
+}
+
+
+
+let loop=0,watchdog=0,start=0,dirty=false;
+const closeScene=()=>{
+  clearTimeout(watchdog);cancelAnimationFrame(loop);
+  if(box.open)box.close();
+  shore=null;canvas.width=canvas.height=1;
+};
+function frame(now){
+  if(!box.open)return;
+  try{
+    if(dirty){dirty=false;resize()}
+    const t=(now-start)/1000;
+    if(t>=3.55){closeScene();return}
+    paint(max(0,t));
+    loop=requestAnimationFrame(frame);
+  }catch(e){closeScene()}
+}
+function play(){
+  if(box.open)return;
+  try{
+    box.showModal();
+    dirty=false;resize();paint(0);
+    watchdog=setTimeout(closeScene,4300);
+    start=performance.now();
+    loop=requestAnimationFrame(frame);
+  }catch(e){closeScene()}
+}
+box.addEventListener('click',closeScene);
+box.addEventListener('cancel',e=>{e.preventDefault();closeScene()});
+box.addEventListener('keydown',e=>{
+  if(['Escape',' ','Enter','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();closeScene()}
+});
+box.addEventListener('wheel',closeScene,{passive:true});
+box.addEventListener('touchmove',closeScene,{passive:true});
+window.addEventListener('resize',()=>{dirty=true});
+window.addEventListener('pagehide',closeScene);
+window.addEventListener('hashchange',()=>{if(box.open)closeScene()});
+document.addEventListener('DOMContentLoaded',()=>{
+  const replay=document.getElementById('replay');
+  replay.hidden=false;
+  replay.onclick=()=>{
+    play();
+    if(!box.open)return;
+    // Finish the replay on the original poster, including when launched from the footer.
+    if(location.hash)history.replaceState(null,'',location.pathname+location.search+'#home');
+    window.scrollTo({top:0,behavior:'instant'});
+    box.addEventListener('close',()=>document.querySelector('.brand').focus({preventScroll:true}),{once:true});
+  };
+});
+// Only animate arrival at the front door. Respect deep links and the OS motion setting.
+function arrive(){
+  if((location.hash && location.hash!=='#home')||reduced.matches)return;
+  if(performance.getEntriesByType('navigation')[0]?.type==='back_forward')return;
+  play()
+}
+if(document.hidden)document.addEventListener('visibilitychange',arrive,{once:true});
+else arrive();
+})();
+
+  </script>
   <a href="#main" class="jump">跳到正文</a>
   <header id="top">
     <div class="wrap bar">
@@ -26,18 +483,20 @@
         <a href="#about">关于我</a>
         <a href="#honors">竞赛荣誉</a>
         <a href="#plans">未来规划</a>
+        <a href="#bench">工作台</a>
         <a href="#visits">访客簿</a>
       </nav>
       <div class="top-tools">
+        <button id="shower" aria-label="星星雨" aria-pressed="false" title="星星雨"><i data-icon="star"></i><span aria-hidden="true"></span></button>
         <button type="button" class="theme" aria-label="切换到夜晚" title="切换到夜晚"><i data-icon="moon"></i><i data-icon="sun"></i></button>
-        <a class="contact" href="#contact"><i data-icon="mail"></i>联系我</a>
+        <a class="contact" href="#contact" aria-label="联系我"><i data-icon="mail"></i>联系我</a>
         <button type="button" class="menu" aria-controls="nav" aria-expanded="false" aria-label="打开导航"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
   <main id="main">
     <section id="home" class="hero" aria-labelledby="name">
-      <div class="view" aria-hidden="true"><img src="./lab-coast.png" alt="" width="1942" height="809" fetchpriority="high"><div id="glints"></div></div>
+      <div class="view" aria-hidden="true"><img src="./lab-coast.png" alt="" width="1942" height="809" fetchpriority="high" onerror="this.onerror=null;this.src='./lab-coast.png?retry=1'"><div id="glints"></div></div>
       <div class="wrap hi">
         <div class="welcome"><span class="hearts" aria-hidden="true"><i data-icon="heart"></i><i data-icon="heart"></i><i data-icon="heart"></i></span> HELLO, WORLD!<b aria-hidden="true"></b></div>
         <h1 id="name">你好，我是<span>臧敬宇</span><i data-icon="shine"></i></h1>
@@ -45,16 +504,20 @@
         <p>也可以叫我小鲸鱼。喜欢做物理实验、带队参加科创比赛，<br class="desktop">闲下来的时候，喜欢读书，写点笔记。</p>
         <div class="actions">
           <a class="btn primary" href="#letter"><i data-icon="note"></i>给你的一封信</a>
-          <a class="btn" href="./profile.pdf" download="臧敬宇-个人简介.pdf" type="application/pdf"><i data-icon="save"></i>下载简介</a>
+          <a class="btn" href="./profile.pdf?v=ican3" download="臧敬宇-个人简介.pdf" type="application/pdf"><i data-icon="save"></i>下载简介</a>
         </div>
       </div>
+      <button type="button" class="pet" aria-haspopup="dialog" aria-label="摸摸小鲸鱼，收一张海边明信片">
+        <span><i data-icon="heart"></i> 戳戳我</span>
+      </button>
+      <a class="live-screen" href="#bench" aria-label="打开工作台上的示波器"><span>玩玩示波器</span></a>
     </section>
     <section id="about" class="section blueprint" aria-labelledby="ab-title">
       <div class="wrap">
         <h2 id="ab-title"><i data-icon="person"></i>关于我<small>ABOUT ME</small></h2>
         <div class="about-grid">
           <article><i data-icon="scope"></i><div><h3>物理实验</h3><p>做实验时，我最感兴趣的是结果和预想不一样的那一刻。是电路、测量方法，还是最初的假设出了问题？我喜欢顺着这些疑问找答案。</p></div></article>
-          <article><i data-icon="team"></i><div><h3>带队与协作</h3><p>我在“挑战杯”、大创赛和中华职业创赛中都担任过队长，三次带队都获得了校级奖项。我擅长梳理资料、协调分工，把想法拆成大家能动手做的事。</p></div></article>
+          <article><i data-icon="team"></i><div><h3>带队与协作</h3><p>我在“挑战杯”、大创赛和中华职业创赛中都担任过队长，三次带队都获得了校级奖项。我擅长梳理资料、协调分工，把想法拆成大家能动手做的事。</p><p>喜欢做实验，喜欢和队友一起打比赛，尤其喜欢那句「快来看，终于跑起来啦！」</p></div></article>
           <article><i data-icon="books"></i><div><h3>阅读与思考</h3><p>我习惯把喜欢的书读上好几遍，边读边做笔记。隔一段时间再翻开，同一句话常常会有新的意思。阅读也让我学会从不同角度看问题。</p></div></article>
         </div>
       </div>
@@ -73,10 +536,10 @@
         <div class="sr" id="filter-note" role="status"></div>
         <ol class="awards">
           <li><span>国家级</span><b>2026 年第十二届全国大学生物理实验竞赛（创新）</b><em>二等奖</em></li>
+          <li><span>国家级</span><b>iCAN“晟功杯”</b><em>三等奖</em></li>
           <li><span>省级</span><b>第十二届“挑战杯”</b><em>铜奖</em></li>
           <li><span>省级</span><b>2026 年安徽省大学生物理实验竞赛</b><em>三等奖</em></li>
           <li><span>校级</span><b>2026 年安徽省大学生物理实验竞赛校赛</b><em>一等奖</em></li>
-          <li><span>校级</span><b>iCAN“晟功杯”校赛</b><em>二等奖</em></li>
           <li><span>校级</span><b>2026 年全国大学生金相技能大赛校赛</b><em>三等奖</em></li>
           <li><span>校级</span><b>2026 年中国国际大学生创新大赛合肥理工学院校赛</b><em>三等奖</em></li>
           <li><span>校级</span><b>2026 年合肥理工学院“阅读之星”</b><em>三等奖</em></li>
@@ -95,6 +558,37 @@
           <li><h3>和团队一起做原型</h3><p>在大创实验中心和不同专业的同学合作，围绕真实需求设计方案，动手做出样机，再根据测试结果反复改进。</p></li>
           <li><h3>把经验留给后来的人</h3><p>记录设计取舍、失败原因和复现步骤，分享带队参赛的经验。将来，我希望能独立承担研发项目，也能带好一支团队。</p></li>
         </ol>
+      </div>
+    </section>
+    <section id="bench" class="section" aria-labelledby="bench-title">
+      <div class="wrap">
+        <h2 id="bench-title"><i data-icon="scope"></i>小鲸鱼的工作台<small>WORKBENCH</small></h2>
+        <p class="bench-lead">把我的实验桌分你一半。一起调调波形、认认电阻，或者坐下来，各自专心做一件小事。</p>
+        <div class="lab-tabs" role="tablist" aria-label="选择工作台工具">
+          <button type="button" role="tab" aria-selected="true" id="wave-btn" aria-controls="wave-bench"><i data-icon="scope"></i>示波器</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" id="ohm-btn" aria-controls="ohm-bench"><i data-icon="resistor"></i>电阻色环</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" id="study-btn" aria-controls="study-bench"><i data-icon="books"></i>一起自习</button>
+        </div>
+        <div id="wave-bench" role="tabpanel" aria-labelledby="wave-btn"></div>
+        <div hidden id="ohm-bench" role="tabpanel" aria-labelledby="ohm-btn"></div>
+        <div hidden id="study-bench" role="tabpanel" aria-labelledby="study-btn">
+          <div class="desk-clock">
+            <div class="desk-face">
+              <div class="desk-status"><span id="clock-label">准备好啦</span><span id="clock-day"></span></div>
+              <div id="clock-time" role="timer" aria-label="剩余时间">05:00</div>
+              <div id="swim"><img src="./whale.svg" alt=""><i data-icon="star"></i></div>
+            </div>
+          </div>
+          <div class="desk-controls">
+            <h3>今天，想先完成哪一件小事？</h3>
+            <input id="study-note" autocomplete="off" aria-label="自习内容，仅存本机" maxlength="48" placeholder="比如，弄懂一道课后题">
+            <div class="desk-durations" role="group" aria-label="自习时长">
+              <button data-min="5" aria-pressed="true">5 分钟</button><button data-min="15" aria-pressed="false">15 分钟</button><button data-min="25" aria-pressed="false">25 分钟</button><button data-min="45" aria-pressed="false">45 分钟</button>
+            </div>
+            <div class="actions"><button class="btn primary" id="start-study">开始自习</button><button class="btn" id="reset-study">重置</button></div>
+            <p class="hint" id="clock-say" role="status">只在这台设备上记录。离开页面后，计时也会继续。</p>
+          </div>
+        </div>
       </div>
     </section>
     <section id="letter" class="section letters" aria-labelledby="let-title">
@@ -118,6 +612,7 @@
           <div id="guest-actions" class="actions">
             <button class="btn primary" id="light"><i data-icon="star"></i><span>点亮一颗星</span></button>
             <button class="btn" id="write"><i data-icon="note"></i>给小鲸鱼回信</button>
+            <button class="btn" id="take-card"><i data-icon="post"></i>收一张明信片</button>
           </div>
           <p class="hint" id="star-state" role="status"></p>
           <section id="wall" aria-label="公开留言墙">
@@ -134,7 +629,7 @@
     <div class="wrap foot">
       <div class="foot-id"><img src="./whale.svg" alt="" width="49" height="35"><div><strong>臧敬宇 · 小鲸鱼</strong><span>合肥理工学院 · 电子信息工程</span></div></div>
       <div class="email"><a href="mailto:2145708055@qq.com"><i data-icon="mail"></i>2145708055@qq.com</a><button id="copy" title="复制邮箱" aria-label="复制邮箱"><i data-icon="copy"></i></button></div>
-      <a href="#home" class="back">回到首页</a>
+      <div class="sea-links"><button hidden id="replay" type="button"><svg width="17" height="17" viewBox="0 0 17 17" fill="currentColor" aria-hidden="true"><path d="M0 1h2v3h1V3h2V2h2V1h5v1h2v2h2v2h1v6h-1v2h-2v2H6v-2H4v-2H3v-2h2v1h1v2h2v1h4v-1h2v-2h1V7h-1V5h-2V4H7v1H5v1h2v2H0z"/></svg>重播开场</button><a href="#home" class="back">回到首页</a></div>
     </div>
   </footer>
   <dialog id="reply" aria-labelledby="reply-title">
@@ -142,12 +637,22 @@
     <form id="postcard">
       <label for="nickname">怎么称呼你？<span>选填</span></label>
       <input id="nickname" maxlength="16" placeholder="一位路过的朋友" autocomplete="off">
-      <label for="words">想和我说的话</label>
+      <label for="words">想和我说的话 <span id="length-note">0 / 500</span></label>
       <textarea id="words" rows="5" required maxlength="500" placeholder="今天，想跟你分享一件小事……"></textarea>
+      <div class="stickers" role="group" aria-label="插入小表情"><button type="button">🐋</button><button type="button">⭐</button><button type="button">🌊</button><button type="button">💡</button><button type="button">🌻</button><button type="button">💙</button></div>
       <input type="text" name="website" id="trap" aria-hidden="true" tabindex="-1" autocomplete="off" class="sr"><div id="privacy" class="hint">回信会显示在公开留言墙，所有访客都能读到。请勿写联系方式或私密信息。保留本浏览器的网站数据，方便随时撤回。</div>
       <button type="submit" class="btn primary"><i data-icon="note"></i><span>公开留言</span></button>
       <div id="send-state" role="status"></div>
     </form>
+  </dialog>
+  <dialog id="souvenir" aria-labelledby="souvenir-title">
+    <div class="reply-top"><h2 id="souvenir-title">来自小鲸鱼的明信片</h2><button type="button" class="close-card" aria-label="关闭明信片">×</button></div>
+    <canvas id="mail-art" width="1440" height="1008" role="img" aria-label="海边明信片"></canvas>
+    <img id="card-preview" hidden alt="长按保存这张海边明信片" width="1440" height="1008">
+    <p id="mail-alt" class="sr" aria-live="polite"></p>
+    <label class="to-line" for="to-whom">寄给<input id="to-whom" type="text" placeholder="路过的朋友" maxlength="12" autocomplete="off"></label>
+    <div class="actions"><button class="btn primary" id="save-card"><i data-icon="save"></i>保存明信片</button><button class="btn" id="next-card">换一张</button></div>
+    <p class="hint" id="card-tip">名字只用来画这张卡片，不会出现在留言墙上。</p>
   </dialog>
   <div class="toast" role="status"></div>
 </body>
